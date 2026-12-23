@@ -26,7 +26,9 @@ a:focus-visible{outline:2px solid #0b0b0d;outline-offset:4px}
 #foot li a.on i{background:#0b0b0d;color:#fff}
 #foot li a.on span{text-decoration:underline;text-decoration-thickness:1.3px;text-underline-offset:5px}
 @media(max-width:1200px){.lab b{font-size:16px}.lab em{font-size:18px}}
-@media(max-width:759px){.lab{display:block;text-align:center}.lab b,.lab em{display:block}.lab i,#foot li i{display:none}.lab b{font-size:15px}.lab em{font-size:17px}#foot{left:20px;right:20px;bottom:calc(6px + env(safe-area-inset-bottom))}#foot ol{display:flex;justify-content:space-between;gap:6px}#foot li a{font-size:12px;gap:4px;padding:10px 0}}
+@media(max-width:759px){.lab{grid-template-columns:18px auto;column-gap:7px}.lab i{width:18px;height:18px;font-size:11px}.lab b{font-size:15px}.lab em{font-size:17px}}
+/* 모바일: 아래 목록 없음(화면 낭독기용 링크로만 남긴다) */
+.mini #foot{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);left:0;bottom:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -54,11 +56,11 @@ const WIDE = [
   { x: .875, y: .70, s: 190, r: [-.3, .55, -.14] },
 ];
 const TALL = [
-  { x: .36, y: .185, s: 225, r: WIDE[0].r, lab: [-.53, -.375] },
-  { x: .69, y: .40, s: 215, r: WIDE[1].r },
-  { x: .25, y: .49, s: 125, r: WIDE[2].r },
-  { x: .68, y: .715, s: 105, r: WIDE[3].r },
-  { x: .235, y: .705, s: 95, r: WIDE[4].r },
+  { x: .36, y: .205, s: 225, r: WIDE[0].r, lab: [-.53, -.375] },
+  { x: .69, y: .435, s: 215, r: WIDE[1].r },
+  { x: .25, y: .54, s: 125, r: WIDE[2].r },
+  { x: .68, y: .79, s: 105, r: WIDE[3].r },
+  { x: .235, y: .78, s: 95, r: WIDE[4].r },
 ];
 const BLACK = '#0b0b0d', WHITE = '#ffffff';
 
@@ -217,6 +219,7 @@ function build() {
 }
 function layout() {
   W = document.documentElement.clientWidth; const vh = document.documentElement.clientHeight, tall = W < 760 || W < vh * .8;
+  document.body.classList.toggle('mini', tall || vh < 500);
   H = tall ? Math.max(vh, 620) : Math.max(vh, 560); document.body.style.height = H + 'px';
   const k = tall ? Math.min(W / 390, H / 844) : Math.min(W / 1440, H / 860); dpr = Math.min(devicePixelRatio || 1, 2);
   gl.setPixelRatio(dpr); gl.setSize(W, H); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(Math.PI * 8 / 180); cam.near = cam.position.z - 900; cam.far = cam.position.z + 900; cam.updateProjectionMatrix();
