@@ -26,7 +26,7 @@ a:focus-visible{outline:2px solid #0b0b0d;outline-offset:4px}
 #foot li a.on i{background:#0b0b0d;color:#fff}
 #foot li a.on span{text-decoration:underline;text-decoration-thickness:1.3px;text-underline-offset:5px}
 @media(max-width:1200px){.lab b{font-size:16px}.lab em{font-size:18px}}
-@media(max-width:759px){.lab{grid-template-columns:18px auto;column-gap:7px}.lab i{width:18px;height:18px;font-size:11px}.lab b{font-size:15px}.lab em{font-size:17px}#foot ol{grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 22px}#foot li a{font-size:15px}}
+@media(max-width:759px){.lab{grid-template-columns:18px auto;column-gap:7px}.lab i{width:18px;height:18px;font-size:11px}.lab b{font-size:15px}.lab em{font-size:17px}#foot{left:20px;right:20px;bottom:calc(6px + env(safe-area-inset-bottom))}#foot ol{display:flex;justify-content:space-between;gap:6px}#foot li a{font-size:12px;gap:4px;padding:10px 0}#foot li i{width:15px;height:15px;font-size:9.5px;border-width:1px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -217,7 +217,7 @@ function build() {
 }
 function layout() {
   W = document.documentElement.clientWidth; const vh = document.documentElement.clientHeight, tall = W < 760 || W < vh * .8;
-  H = tall ? Math.max(vh, 680) : Math.max(vh, 560); document.body.style.height = H + 'px';
+  H = tall ? Math.max(vh, 620) : Math.max(vh, 560); document.body.style.height = H + 'px';
   const k = tall ? Math.min(W / 390, H / 844) : Math.min(W / 1440, H / 860); dpr = Math.min(devicePixelRatio || 1, 2);
   gl.setPixelRatio(dpr); gl.setSize(W, H); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(Math.PI * 8 / 180); cam.near = cam.position.z - 900; cam.far = cam.position.z + 900; cam.updateProjectionMatrix();
   spots = (tall ? TALL : WIDE).map(p => ({ ...p, X: p.x * W, Y: p.y * H, S: p.s * k }));
@@ -230,7 +230,7 @@ const el = labs.children[i], w = el.offsetWidth, c = p.lab || 0;
       el.style.cssText = `left:${Math.round(p.X + cx * p.S - w / 2)}px;top:${Math.round(p.Y + low * p.S + (tall ? 9 : 14))}px`; }
     const d = p.S * .92; hit.children[i].style.cssText = `left:${p.X - d / 2}px;top:${p.Y - d / 2}px;width:${d}px;height:${d}px`;
   });
-  frame(0, true);
+  frame(0, true); wake();
 }
 /* 기본 각도에서 본 물건의 윤곽(크기 1 기준). 이름표 간격을 여기서 잰다 */
 function edge(o, r) {
@@ -243,17 +243,20 @@ function edge(o, r) {
 }
 let last = 0;
 function frame(now, once) {
-  const dt = once ? 0 : T.MathUtils.clamp((now - last) / 1000, 0, .05); last = now; let busy = false;
+  const dt = once ? 0 : T.MathUtils.clamp((now - last) / 1000, 0, .05); if (!once) last = now; let busy = false;
   objs.forEach((o, i) => {
     const p = spots[i], f = calm.matches ? 1 : 1 - Math.exp(-dt * 7), tk = i === on ? 1 : 0;
     const tx = i === on ? T.MathUtils.clamp((mouse[1] - p.Y) / p.S, -.6, .6) * .9 : 0, ty = i === on ? T.MathUtils.clamp((mouse[0] - p.X) / p.S, -.6, .6) * 1.3 : 0;
     o.k += (tk - o.k) * f; o.rx += (tx - o.rx) * f; o.ry += (ty - o.ry) * f;
     if (Math.abs(tk - o.k) + Math.abs(tx - o.rx) + Math.abs(ty - o.ry) > .002) busy = true; else { o.k = tk; o.rx = tx; o.ry = ty; }
-    if (dt === 0 && !calm.matches) busy = true;
+    if (!calm.matches || dt === 0) busy = true;
     o.u.w.value = (o.k * 2 - 1) * p.S * .95 * dpr * (o.k === 0 || o.k === 1 ? 9 : 1);
-    o.g.rotation.set(p.r[0] + o.rx, p.r[1] + o.ry, p.r[2]);
+    /* 가만히 있을 때의 흔들림: 물건마다 박자가 다르고, 커서를 올리면 잦아든다 */
+    const t = calm.matches ? 0 : performance.now() / 1000, q = calm.matches ? 0 : 1 - o.k * .7, h = i * 1.9;
+    o.g.rotation.set(p.r[0] + o.rx + Math.sin(t * .9 + h) * .07 * q, p.r[1] + o.ry + Math.sin(t * .7 + h * 1.7) * .13 * q, p.r[2] + Math.sin(t * .8 + h * .6) * .025 * q);
+    o.g.position.y = H / 2 - p.Y + Math.sin(t * 1.1 + h) * p.S * .008 * q;
   });
-  gl.render(scene, cam); raf = busy && !once ? requestAnimationFrame(frame) : 0;
+  gl.render(scene, cam); if (!once) raf = busy ? requestAnimationFrame(frame) : 0;
 }
 const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 function pick(i, e) { on = i; if (i >= 0 && !e) mouse = [spots[i].X + spots[i].S * .3, spots[i].Y];
