@@ -4,70 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>변정원.love</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Instrument+Serif:ital@1&display=swap">
+<link rel="preload" href="./font/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* 이 페이지에 쓰는 글자만 추린 파일. 새 한글을 쓰면 다시 추려야 한다 */
+@font-face{font-family:"Pretendard Variable";src:url(./font/pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
 *{box-sizing:border-box;margin:0}
 html{background:#fff;overflow-x:hidden}
 body{position:relative;overflow:hidden;color:#0a0d1c;font-family:"Pretendard Variable",Pretendard,sans-serif;-webkit-font-smoothing:antialiased}
 canvas{position:absolute;left:0;top:0;pointer-events:none}
-.lab{position:absolute;display:grid;grid-template-columns:22px auto;column-gap:9px;align-items:center;color:inherit;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.lab i{display:grid;place-items:center;width:22px;height:22px;border:2px solid #0a0d1c;border-radius:50%;font:500 13px/1 "Pretendard Variable",Pretendard,sans-serif}
+.lab{position:absolute;display:block;text-align:left;color:inherit;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .lab b{font-weight:600;font-size:19px;line-height:1.25;letter-spacing:-.01em}
-.lab em{grid-column:2;font:italic 400 21px/1.15 "Instrument Serif",serif}
-.lab.on i{background:#0a0d1c;color:#fff}
+.lab em{font:italic 400 21px/1.15 "Instrument Serif",serif}
 .lab.on em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 #hit a{position:absolute;border-radius:50%;color:transparent;font-size:1px;-webkit-tap-highlight-color:transparent}
 a:focus-visible{outline:2px solid #0a0d1c;outline-offset:4px}
-#foot{position:absolute;left:clamp(20px,5vw,80px);bottom:clamp(24px,5vh,56px)}
-#foot ol{list-style:none;padding:0;display:grid;gap:9px}
-#foot li a{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:-.01em;color:inherit;text-decoration:none}
-#foot li i{display:grid;place-items:center;width:20px;height:20px;border:2px solid #0a0d1c;border-radius:50%;font:500 12px/1 "Pretendard Variable",Pretendard,sans-serif}
-#foot li a.on i{background:#0a0d1c;color:#fff}
-#foot li a.on span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 @media(max-width:1200px){.lab b{font-size:16px}.lab em{font-size:18px}}
-@media(max-width:759px){.lab{grid-template-columns:18px auto;column-gap:7px}.lab i{width:18px;height:18px;font-size:11px}.lab b{font-size:15px}.lab em{font-size:17px}}
-/* 모바일: 아래 목록 없음(화면 낭독기용 링크로만 남긴다) */
-.mini #foot{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);left:0;bottom:0}
+@media(max-width:759px){.lab b{font-size:15px}.lab em{font-size:17px}}
+/* 이름표: 물건 옆 빈자리에 (1) 번호 + 이름 + 주소 */
+.lab b,.lab em{display:block}
+.lab i{display:block;font:italic 400 calc(58px*var(--k))/.9 "Instrument Serif",serif;letter-spacing:-.02em;margin:0 0 calc(8px*var(--k)) -.06em;-webkit-text-stroke:.03em currentColor}
+.mini .lab{display:grid;grid-template-columns:auto auto;column-gap:7px}
+.mini .lab i{grid-row:1/3;align-self:center;font-size:36px;margin:0}
+.mini .lab b{align-self:end}
+/* 배경: 점 격자와 칸에 맞춘 글자 */
+#bg{position:absolute;inset:0;pointer-events:none}
+#bg svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#bg circle{fill:#0a0d1c}
+#bg pre{position:absolute;margin:0;font:600 clamp(9.5px,calc(13.5px*var(--k)),18px)/1.36 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+.mini #bg pre{font-size:clamp(8.5px,calc(9.5px*var(--k)),12px)}
+/* 가운데 글자 (--k: 화면에 맞춘 배율) */
+#title{position:absolute;left:0;right:0;top:49.5%;transform:translateY(-50%);text-align:center;pointer-events:none}
+#title h1{font:italic 400 calc(178px*var(--k))/.92 "Instrument Serif",serif;letter-spacing:-.02em}   /* 크기는 layout() 이 화면 폭에 맞춘다 */
+#title p{margin-top:calc(14px*var(--k));font-size:calc(60px*var(--k));font-weight:500;line-height:1.1;letter-spacing:-.045em}   /* 크기는 layout() 이 제목 폭에 맞춘다 */
+#title span{white-space:nowrap}
+.mini #title{top:52.5%}
+.mini #title h1{font-size:calc(60px*var(--k))}
+.mini #title p{margin-top:calc(6px*var(--k))}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas></canvas><nav id="hit" aria-label="페이지"></nav><div id="labs" aria-hidden="true"></div>
-<div id="foot"><ol></ol></div>
+<div id="bg" aria-hidden="true"></div><canvas></canvas><div id="hit"></div><nav id="labs" aria-label="페이지"></nav>
+<header id="title"><h1><span>(yeonzzang.com)</span></h1><p><span>Dr. Vance @CherryMango</span></p></header>
 <script type="module">
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const LINKS = [
-  { name: 'HOME',    desc: '개인홈',   host: 'vance.zip',         make: key },
-  { name: 'INFO',    desc: '인포',     host: 'vance.luvinfo.me',  make: badge },
-  { name: 'ARCHIVE', desc: '배포',     host: 'vance.love',        make: floppy },
-  { name: 'PROMPT',  desc: '프롬프트', host: 'vance.love/prompt', make: keycap },
-  { name: 'LOG',     desc: '러브로그', host: 'vance.luvlog.me',   make: diary },
+  { name: 'HOME',    host: 'vance.zip',         make: glasses },
+  { name: 'INFO',    host: 'vance.luvinfo.me',  make: badge },
+  { name: 'ARCHIVE', host: 'vance.love',        make: crt },
+  { name: 'PROMPT',  host: 'vance.love/prompt', make: scope },
+  { name: 'LOG',     host: 'vance.luvlog.me',   make: pot },
 ];
 /* 자리: 가운데 x·y(화면 비율), 크기(px), 기본 각도, 이름표 자리(없으면 물건 한가운데 아래, 숫자면 그만큼 옆으로, 배열이면 직접 지정) */
+/* 자리: 가운데 x·y(화면 비율), 크기(px), 기본 각도, lab 이름표 왼쪽 위(물건 가운데에서 크기 배수), turn 커서를 따라 도는 정도 */
 const WIDE = [
-  { x: .235, y: .37, s: 470, r: [-.32, .42, .62],  lab: .235 },
-  { x: .515, y: .43, s: 450, r: [-.12, -.5, -.1] },
-  { x: .835, y: .27, s: 270, r: [-.42, .5, .16] },
-  { x: .69, y: .755, s: 215, r: [-.78, .1, .5] },
-  { x: .875, y: .70, s: 190, r: [-.3, .55, -.14] },
+  { x: .17, y: .19, s: 305, r: [.34, .5, .04], turn: .4, lab: [.56, -.2] },
+  { x: .475, y: .225, s: 248, r: [-.12, -.5, -.1], lab: [.5, -.32] },
+  { x: .795, y: .205, s: 245, r: [.12, -.5, 0], lab: [.6, -.1] },
+  { x: .30, y: .81, s: 250, r: [.05, .5, 0], lab: [.56, -.14] },
+  { x: .665, y: .795, s: 235, r: [.35, .3, 0], lab: [.6, -.2] },
 ];
 const TALL = [
-  { x: .36, y: .205, s: 225, r: WIDE[0].r, lab: [-.53, -.375] },
-  { x: .69, y: .435, s: 215, r: WIDE[1].r },
-  { x: .25, y: .54, s: 125, r: WIDE[2].r },
-  { x: .68, y: .79, s: 105, r: WIDE[3].r },
-  { x: .235, y: .78, s: 95, r: WIDE[4].r },
+  { x: .305, y: .088, s: 126, r: WIDE[0].r, lab: [-.1, .34] },
+  { x: .665, y: .2, s: 140, r: WIDE[1].r, lab: [-.12, .68] },
+  { x: .27, y: .285, s: 125, r: WIDE[2].r, lab: [-.12, .62] },
+  { x: .235, y: .775, s: 135, r: WIDE[3].r, lab: [-.15, .68] },
+  { x: .655, y: .828, s: 120, r: WIDE[4].r, lab: [.02, .70] },
 ];
+/* 배경 글자: c·r 격자 칸(왼쪽 위 기준), end 는 칸 오른쪽 맞춤 */
+const IMGS = LINKS.map((_, i) => `IMG-00${i + 1}`).join('\n');
+const TREE = `--LIMBIC-SYSTEM
+     :--OBSERVER X SUBJECT
+     :--DR. VANCE X BLANC
+          :--(1) BYEON JEONGWON
+          :--(2) KIM YEONSU`;
+const GRID = {
+  wide: { cols: 6, rows: 5, pad: 24, notes: [
+    { c: 0, r: 0, t: 'LIMBIC-SYSTEM\nOBSERVER X SUBJECT' },
+    { c: 5, r: 0, t: IMGS, end: 1 },
+    { c: 3, r: 4.83, t: 'DR. VANCE X BLANC' },
+    { c: 5, r: 4, t: '(1) BYEON JEONGWON\n(2) KIM YEONSU', end: 1 },
+    { c: 0, r: 4, t: TREE },
+  ] },
+  tall: { cols: 4, rows: 7, pad: 14, notes: [
+    { c: 3, r: 0, t: IMGS, end: 1 },
+    { c: 2, r: 4.6, t: TREE, dx: -.1 },
+  ] },
+};
 const BLACK = '#0a0d1c', WHITE = '#ffffff';
 
 /* ---------- 재질: 흑백 선화와 실제 재질을 한 셰이더에 두고 사선으로 나눈다 ---------- */
 let cur;                                   // 지금 만들고 있는 물건의 공용 값
 const WIPE = `uniform vec2 uC;uniform float uW;float side(){vec2 d=gl_FragCoord.xy-uC;return uW-(d.x+d.y*.32);}`;
-function mat({ ink = WHITE, color = '#ffffff', metal = 0, rough = .35, coat = 0, map = null, glow = 0, flat = false }) {
+function mat({ ink = WHITE, color = '#ffffff', metal = 0, rough = .35, coat = 0, map = null, glow = 0, flat = false, silver = false }) {
   const m = new T.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: coat, clearcoatRoughness: .15, transparent: !!map, alphaMap: null, side: T.FrontSide, emissive: glow ? color : '#000000', emissiveIntensity: glow, envMapIntensity: metal ? 1.25 : .55 });
   if (map) { m.map = map; m.polygonOffset = true; m.polygonOffsetFactor = -2; }
   const u = cur.u, k = { value: new T.Color(ink) }, dark = new T.Color(ink).getHSL({}).l < .3;
@@ -76,9 +109,9 @@ function mat({ ink = WHITE, color = '#ffffff', metal = 0, rough = .35, coat = 0,
     s.fragmentShader = s.fragmentShader.replace('void main() {', WIPE + 'uniform vec3 uInk;\nvoid main() {')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         if(side()<0.){float l=dot(normalize(vNormal),normalize(vec3(-.45,.75,.6)));vec3 q=pow(uInk,vec3(1./2.2));
-          ${map ? 'gl_FragColor.rgb=q;' : dark ? (flat ? 'gl_FragColor.rgb=q;' : 'gl_FragColor.rgb=l>.93?vec3(.34):q;') : 'gl_FragColor.rgb=l>.12?q:q*.80;'}}`);
+          ${map ? 'gl_FragColor.rgb=q;' : silver ? 'gl_FragColor.rgb=l>.62?vec3(1.):q;' : dark ? (flat ? 'gl_FragColor.rgb=q;' : 'gl_FragColor.rgb=l>.93?vec3(.34):q;') : 'gl_FragColor.rgb=l>.12?q:q*.80;'}}`);
   };
-  m.customProgramCacheKey = () => (map ? 'm' : dark ? 'd' + flat : 'l');
+  m.customProgramCacheKey = () => (map ? 'm' : silver ? 's' : dark ? 'd' + flat : 'l');
   return m;
 }
 function hullMat() {
@@ -117,31 +150,7 @@ function rr(w, h, r, cut = 0) {
 const hole = (s, x, y, r) => { const p = new T.Path(); for (let i = 0; i < 48; i++) { const t = -i / 48 * Math.PI * 2; i ? p.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r) : p.moveTo(x + r, y); } s.holes.push(p); return s; };
 function ext(shape, d, b = .012, seg = 4) { const g = new T.ExtrudeGeometry(shape, { depth: d - b * 2, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: seg, curveSegments: 28 }); g.translate(0, 0, -d / 2 + b); return g; }
 const cyl = (r, h, n = 40) => new T.CylinderGeometry(r, r, h, n);
-function text(str, w, h, opt = {}, o) {
-  const c = document.createElement('canvas'), k = 900; c.width = w * k; c.height = h * k; const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.font = `${opt.italic === false ? '' : 'italic '}900 ${opt.size * k}px "Pretendard Variable",Pretendard,sans-serif`; x.textAlign = opt.align || 'center'; x.textBaseline = 'middle';
-  x.fillText(str, opt.align === 'left' ? 4 : c.width / 2, c.height * .54, c.width - 8);
-  const t = new T.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace;
-  return [new T.PlaneGeometry(w, h), { ...o, map: t }];
-}
 /* ---------- 물건 다섯 개 (긴 변이 대략 1) ---------- */
-function key() {
-  const steel = { ink: WHITE, color: '#dfe3ea', metal: 1, rough: .16 };
-  const head = hole(disc(.205), -.07, 0, .085);
-  add(ext(head, .062, .014), steel, [-.2, 0, 0]);
-  const s = new T.Shape(); [[-.03, .055], [.47, .055], [.52, .01], [.47, -.045], [.43, -.045], [.405, -.015], [.375, -.075], [.33, -.075], [.305, -.03], [.27, -.03], [.245, -.085], [.195, -.085], [.17, -.045], [.12, -.045], [.1, -.075], [.05, -.075], [.03, -.055], [-.03, -.055]].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p));
-  add(ext(s, .046, .008), steel);
-  add(ext(rr(.4, .017, .008), .05, .003, 1), { ink: BLACK, color: '#6d737d', metal: 1, rough: .4 }, [.235, .023, 0]);
-  add(ext(rr(.075, .16, .02), .07, .012), steel, [.0, 0, 0]);
-  /* 고리: 열쇠 구멍 안쪽 한 점과 이름표 구멍을 지름의 양 끝으로 삼아 둘을 실제로 꿴다 */
-  const R = .115, dir = new T.Vector3(Math.cos(-2.05), Math.sin(-2.05), 0), from = new T.Vector3(-.27, 0, 0).addScaledVector(dir, .066), th = .85;
-  const up = new T.Vector3(0, 0, 1).multiplyScalar(Math.cos(th)).addScaledVector(new T.Vector3(-dir.y, dir.x, 0), Math.sin(th));
-  const c = from.clone().addScaledVector(dir, R), ring = add(new T.TorusGeometry(R, .0115, 18, 72), steel, c.toArray());
-  ring.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(dir, up, dir.clone().cross(up)));
-  const at = from.clone().addScaledVector(dir, R * 2), z = -1.2;
-  const tag = add(ext(hole(rr(.38, .2, .05), -.142, 0, .034), .036, .01), { ink: BLACK, color: '#1440ff', rough: .22, coat: 1 }, [at.x + Math.cos(z) * .142, at.y + Math.sin(z) * .142, 0], [0, 0, z]);
-  add(...text('HOME', .25, .1, { size: .085 }, { ink: WHITE, color: '#ffffff', rough: .5 }), [.045, 0, .0185], [0, 0, 0], tag);
-}
 function badge() {
   const y = -.13, strap = { ink: BLACK, color: '#1440ff', rough: .55, flat: true }, steel = { ink: WHITE, color: '#dfe3ea', metal: 1, rough: .16 };
   const s = rr(.56, .74, .05), slot = rr(.13, .03, .014); s.holes.push(new T.Path(slot.getPoints(8).map(p => new T.Vector2(p.x, p.y + .325))));
@@ -150,7 +159,6 @@ function badge() {
   add(ext(disc(.052), .014, .004, 3), { ink: WHITE, color: '#ffffff', rough: .5 }, [-.125, .145, .03], [0, 0, 0], c);
   add(ext(disc(.088, true), .014, .004, 3), { ink: WHITE, color: '#ffffff', rough: .5 }, [-.125, -.027, .03], [0, 0, 0], c);
   [[.13, .21, .18], [.13, .165, .18], [.095, .12, .11]].forEach(([x, yy, w]) => add(ext(rr(w, .018, .008), .008, .002, 1), { ink: BLACK, color: '#0a0d1c', rough: .6 }, [x, yy, .02], [0, 0, 0], c));
-  add(...text('INFO', .48, .19, { size: .185 }, { ink: BLACK, color: '#0a0d1c', rough: .6 }), [0, -.165, .0195], [0, 0, 0], c);
   add(ext(rr(.5, .06, .01), .01, .002, 1), { ink: BLACK, color: '#1440ff', rough: .5 }, [0, -.31, .016], [0, 0, 0], c);
   add(ext(rr(.035, .12, .014), .02, .005), { ink: WHITE, color: '#ffffff', rough: .3, coat: 1 }, [0, .24, .03], [.12, 0, 0]);
   add(ext(rr(.1, .085, .02), .05, .01), steel, [0, .315, .01]);
@@ -161,51 +169,79 @@ function badge() {
   for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + (j + 1) % 4; idx.push(a, a + 4, b, b, a + 4, b + 4); }
   let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals(); add(g, strap);
 }
-function floppy() {
-  const body = { ink: BLACK, color: '#1440ff', rough: .3, coat: .6 };
-  add(ext(rr(.86, .88, .03, .07), .062, .014), body);
-  add(ext(rr(.46, .27, .015), .074, .008), { ink: WHITE, color: '#dfe3ea', metal: 1, rough: .22 }, [.03, .303, 0]);
-  add(ext(rr(.1, .19, .008), .008, .002, 1), { ink: BLACK, color: '#15171c', rough: .6 }, [.15, .3, .036]);
-  add(ext(rr(.66, .43, .02), .01, .003, 2), { ink: WHITE, color: '#ffffff', rough: .7 }, [0, -.2, .031]);
-  add(ext(rr(.66, .07, .01), .012, .002, 1), { ink: BLACK, color: '#ff4a14', rough: .6 }, [0, -.02, .0325]);
-  add(...text('ARCHIVE', .6, .14, { size: .125 }, { ink: BLACK, color: '#0a0d1c', rough: .7 }), [0, -.155, .0372]);
-  [-.27, -.34].forEach(y => add(ext(rr(.58, .009, .004), .004, .001, 1), { ink: BLACK, color: '#0a0d1c', rough: .7 }, [0, y, .036]));
-  add(ext(rr(.05, .05, .006), .008, .002, 1), { ink: WHITE, color: '#0b1f66', rough: .6 }, [-.375, -.39, .031]);
+function glasses() {
+  const steel = { ink: '#c3c8d0', color: '#dfe3ea', metal: 1, rough: .16, silver: true };
+  [-1, 1].forEach(d => {
+    const o = rr(.43, .33, .13); o.holes.push(new T.Path(rr(.402, .302, .117).getPoints(12)));
+    add(ext(o, .018, .004), steel, [d * .255, 0, 0]);
+    add(ext(rr(.034, .026, .006), .024, .004), steel, [d * .482, .09, -.006]);
+    const s = new T.Shape(); s.moveTo(0, -.007); s.lineTo(.5, -.007); s.quadraticCurveTo(.59, -.013, .645, -.115); s.lineTo(.66, -.107); s.quadraticCurveTo(.605, .007, .5, .007); s.lineTo(0, .007);
+    add(ext(s, .012, .003), steel, [d * .49, .09, -.012], [0, Math.PI / 2, 0]);
+  });
+  const b = new T.Shape(); b.moveTo(-.052, .03); b.quadraticCurveTo(0, .075, .052, .03); b.lineTo(.052, .046); b.quadraticCurveTo(0, .091, -.052, .046);
+  add(ext(b, .014, .003), steel);
 }
 function taper(w, d, h, r, top, b = .03) {
   const g = ext(rr(w, d, r), h, b, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 - (p.getZ(i) / h + .5) * top; p.setXY(i, p.getX(i) * k, p.getY(i) * k); } g.computeVertexNormals();
   let m = g.clone(); m.deleteAttribute('uv'); m.deleteAttribute('normal'); m = mergeVertices(m, 1e-4); m.computeVertexNormals(); return m;
 }
-function keycap() {
-  add(taper(.86, .86, .4, .1, .24), { ink: WHITE, color: '#ff4a14', rough: .32, coat: .5 }, [0, 0, .17]);
-  add(ext(rr(.54, .54, .07), .015, .005, 3), { ink: WHITE, color: '#ff5a26', rough: .4, coat: .4 }, [0, 0, .37]);
-  add(...text('>_', .4, .26, { size: .24, italic: false }, { ink: BLACK, color: '#ffffff', rough: .6 }), [-.02, .07, .3785]);
-  add(...text('PROMPT', .42, .1, { size: .085 }, { ink: BLACK, color: '#ffffff', rough: .6 }), [0, -.15, .3785]);
-  add(ext(rr(.66, .66, .04), .14, .02), { ink: WHITE, color: '#eef1f6', rough: .1, coat: 1 }, [0, 0, -.13]);
-  add(ext(rr(.7, .7, .03), .12, .015), { ink: BLACK, color: '#15171c', rough: .5 }, [0, 0, -.25]);
-  [[-.16, .1], [.14, .2]].forEach(([x, y]) => add(ext(rr(.05, .018, .004), .12, .003, 1), { ink: WHITE, color: '#e6b04a', metal: 1, rough: .25 }, [x, y, -.36]));
-  add(cyl(.055, .1), { ink: BLACK, color: '#15171c', rough: .5 }, [0, 0, -.35], [Math.PI / 2, 0, 0]);
+/* 심전도: 화면에 얹는 선 그림 */
+function ecg(w, h, o) {
+  const c = document.createElement('canvas'), k = 900; c.width = w * k; c.height = h * k; const x = c.getContext('2d');
+  const Y = v => c.height * (.6 - v * .44), beat = (x0, bw) => { const X = t => (x0 + t * bw) * c.width;
+    x.lineTo(X(.12), Y(0)); x.quadraticCurveTo(X(.19), Y(.3), X(.26), Y(0)); x.lineTo(X(.34), Y(0)); x.lineTo(X(.38), Y(-.18)); x.lineTo(X(.44), Y(1)); x.lineTo(X(.5), Y(-.4)); x.lineTo(X(.54), Y(0)); x.lineTo(X(.64), Y(0)); x.quadraticCurveTo(X(.74), Y(.42), X(.84), Y(0)); x.lineTo(X(1), Y(0)); };
+  x.strokeStyle = '#fff'; x.lineWidth = .022 * k; x.lineJoin = x.lineCap = 'round'; x.beginPath(); x.moveTo(.03 * c.width, Y(0)); beat(.03, .47); beat(.5, .47); x.stroke();
+  const t = new T.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace;
+  return [new T.PlaneGeometry(w, h), { ...o, map: t }];
 }
-function heart(k) { const s = new T.Shape(); s.moveTo(0, -.5 * k); s.bezierCurveTo(-.2 * k, -.3 * k, -.55 * k, -.08 * k, -.55 * k, .2 * k); s.bezierCurveTo(-.55 * k, .5 * k, -.13 * k, .58 * k, 0, .28 * k); s.bezierCurveTo(.13 * k, .58 * k, .55 * k, .5 * k, .55 * k, .2 * k); s.bezierCurveTo(.55 * k, -.08 * k, .2 * k, -.3 * k, 0, -.5 * k); return s; }
-function diary() {
-  const cover = { ink: BLACK, color: '#ff4f9a', rough: .38, coat: .5 }, gold = { ink: WHITE, color: '#f2c14e', metal: 1, rough: .2 };
-  add(ext(rr(.74, .96, .05), .036, .012), cover, [0, 0, .085]);
-  add(ext(rr(.74, .96, .05), .036, .012), cover, [0, 0, -.085]);
-  add(ext(rr(.05, .96, .02), .2, .012), cover, [-.35, 0, 0]);
-  for (let i = 0; i < 4; i++) add(ext(rr(.66, .89, .012), .0335, .003, 1), { ink: WHITE, color: '#fffaf0', rough: .8 }, [-.005, 0, -.051 + i * .034]);
-  add(...text('LOG', .5, .24, { size: .21 }, { ink: WHITE, color: '#ffffff', rough: .5 }), [.01, .27, .1045]);
-  add(ext(rr(.3, .13, .03), .026, .008), { ink: WHITE, color: '#ffffff', rough: .4, coat: .5 }, [.245, -.09, .11]);
-  add(ext(rr(.03, .13, .01), .23, .008), { ink: WHITE, color: '#ffffff', rough: .4, coat: .5 }, [.385, -.09, .008]);
-  const l = add(ext(heart(.29), .07, .02, 6), gold, [.17, -.1, .145]);
-  add(ext(disc(.025), .012, .002, 1), { ink: BLACK, color: '#2a1d05', rough: .6 }, [0, .03, .036], [0, 0, 0], l);
-  add(ext(rr(.02, .07, .006), .012, .002, 1), { ink: BLACK, color: '#2a1d05', rough: .6 }, [0, -.012, .036], [0, 0, 0], l);
+function crt() {
+  const Y = .09, shell = { ink: WHITE, color: '#e9e4d6', rough: .45, coat: .3 };
+  add(taper(.82, .66, .46, .06, .35), shell, [0, Y, -.13], [0, Math.PI, 0]);
+  add(ext(rr(.92, .76, .07), .16, .03), shell, [0, Y, .16]);
+  add(ext(rr(.72, .54, .07), .01, .003, 2), { ink: BLACK, color: '#06140e', rough: .15, coat: 1, flat: true }, [0, Y + .035, .243]);
+  add(...ecg(.64, .42, { ink: WHITE, color: '#3dff8a', rough: .5, glow: 1 }), [0, Y + .035, .2495]);
+  add(ext(disc(.02), .012, .003, 2), { ink: BLACK, color: '#15171c', rough: .5 }, [.35, Y - .315, .244]);
+  add(ext(rr(.05, .014, .006), .008, .002, 1), { ink: BLACK, color: '#3dff8a', rough: .5, glow: 1 }, [.27, Y - .315, .243]);
+  add(ext(rr(.34, .1, .02), .3, .015), shell, [0, Y - .42, -.08]);
+  add(ext(rr(.6, .045, .02), .46, .012), shell, [0, Y - .485, -.06]);
+}
+function scope() {
+  const white = { ink: WHITE, color: '#f1efe9', rough: .3, coat: .6 }, dark = { ink: BLACK, color: '#15171c', rough: .4 }, steel = { ink: WHITE, color: '#dfe3ea', metal: 1, rough: .16 };
+  add(ext(rr(.62, .08, .03), .36, .014), dark, [-.05, -.46, 0]);
+  const s = new T.Shape(); s.moveTo(.08, -.42); s.lineTo(.24, -.42); s.bezierCurveTo(.36, -.1, .34, .3, .08, .42); s.lineTo(-.06, .42); s.lineTo(-.06, .3); s.bezierCurveTo(.16, .26, .2, -.1, .08, -.42);
+  add(ext(s, .1, .02), white);
+  add(ext(rr(.5, .03, .01), .32, .006), dark, [-.07, -.08, 0]);
+  add(ext(rr(.18, .01, .003), .07, .002, 1), { ink: WHITE, color: '#cfe0ff', rough: .05, coat: 1 }, [-.14, -.06, 0]);
+  add(cyl(.04, .1), steel, [-.14, -.145, 0]);
+  add(cyl(.06, .05), white, [-.14, -.4, 0]);
+  add(cyl(.075, .17), { ink: BLACK, color: '#ff4a14', rough: .4 }, [.225, -.12, 0], [Math.PI / 2, 0, 0]);
+  add(cyl(.04, .21), steel, [.225, -.12, 0], [Math.PI / 2, 0, 0]);
+  const t = add(cyl(.06, .34), dark, [-.01, .26, 0], [0, 0, -.496]);
+  add(cyl(.045, .12), steel, [0, .23, 0], [0, 0, 0], t);
+  add(cyl(.055, .03), dark, [0, .3, 0], [0, 0, 0], t);
+  add(cyl(.08, .05), steel, [0, -.19, 0], [0, 0, 0], t);
+  add(cyl(.032, .1), steel, [0, -.26, 0], [0, 0, 0], t);
+  add(cyl(.02, .03), dark, [0, -.32, 0], [0, 0, 0], t);
+  add(cyl(.026, .08), steel, [-.065, -.235, 0], [0, 0, -.5], t);
+}
+function pot() {
+  const clay = { ink: BLACK, color: '#d9673a', rough: .7 }, rim = { ink: WHITE, color: '#e2764a', rough: .7 };
+  add(new T.CylinderGeometry(.27, .19, .38, 48), clay, [0, -.31, 0]);
+  add(new T.CylinderGeometry(.31, .3, .1, 48), rim, [0, -.07, 0]);
+  add(cyl(.27, .02, 48), { ink: BLACK, color: '#3a2a1e', rough: .9, flat: true }, [0, -.028, 0]);
+  add(new T.CylinderGeometry(.25, .22, .035, 48), rim, [0, -.515, 0]);
+  [[.56, .1, 0, 0, -.05, 0, .05], [.46, .09, -.06, .03, .1, .5, .55], [.44, .09, .07, .02, .12, -.4, -.6], [.3, .075, -.05, .07, .3, .3, 1.0], [.32, .075, .06, .08, .3, -.3, -1.05]].forEach(([L, w, x, z, rx, ry, rz]) => {
+    const s = new T.Shape(); s.moveTo(0, 0); s.bezierCurveTo(w, L * .25, w, L * .7, 0, L); s.bezierCurveTo(-w, L * .7, -w, L * .25, 0, 0);
+    const l = add(ext(s, .02, .006), { ink: WHITE, color: '#2fae62', rough: .45, coat: .4 }, [x, -.03, z], [rx, ry, rz]);
+    add(ext(rr(.007, L * .72, .003), .004, .001, 1), { ink: BLACK, color: '#1c7a43', rough: .6 }, [0, L * .45, .012], [0, 0, 0], l);
+  });
 }
 /* ---------- 장면 ---------- */
-const $ = s => document.querySelector(s), labs = $('#labs'), hit = $('#hit'), list = $('#foot ol');
+const $ = s => document.querySelector(s), labs = $('#labs'), hit = $('#hit');
 const url = l => 'https://' + l.host;
 hit.innerHTML = LINKS.map(l => `<a href="${url(l)}" tabindex="-1" aria-hidden="true">${l.name}</a>`).join('');
-labs.innerHTML = LINKS.map((l, i) => `<a class="lab" href="${url(l)}" tabindex="-1"><i>${i + 1}</i><b>${l.name}</b><em>${l.host}</em></a>`).join('');
-list.innerHTML = LINKS.map((l, i) => `<li><a href="${url(l)}" aria-label="${l.name}, ${l.desc}, ${l.host}"><i>${i + 1}</i><span>${l.desc}</span></a></li>`).join('');
+const Q = new URLSearchParams(location.search);   /* 확인용: ?h=번호 는 그 물건에 커서를 올린 상태 */
+labs.innerHTML = LINKS.map((l, i) => `<a class="lab" href="${url(l)}"><i>(${i + 1})</i><b><span>${l.name}</span></b><em>${l.host}</em></a>`).join('');
 const gl = new T.WebGLRenderer({ canvas: $('canvas'), antialias: true, alpha: true });
 gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(16, 1, 10, 9000);
@@ -222,38 +258,34 @@ function layout() {
   document.body.classList.toggle('mini', tall || vh < 500);
   H = tall ? Math.max(vh, 620) : Math.max(vh, 560); document.body.style.height = H + 'px';
   const k = tall ? Math.min(W / 390, H / 844) : Math.min(W / 1440, H / 860); dpr = Math.min(devicePixelRatio || 1, 2);
-  gl.setPixelRatio(dpr); gl.setSize(W, H); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(Math.PI * 8 / 180); cam.near = cam.position.z - 900; cam.far = cam.position.z + 900; cam.updateProjectionMatrix();
+  document.body.style.setProperty('--k', k); gl.setPixelRatio(dpr); gl.setSize(W, H); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(Math.PI * 8 / 180); cam.near = cam.position.z - 900; cam.far = cam.position.z + 900; cam.updateProjectionMatrix();
+  const [t1, t2] = document.querySelectorAll('#title span'); t1.parentNode.style.fontSize = ''; t1.parentNode.style.fontSize = parseFloat(getComputedStyle(t1).fontSize) * (tall ? Math.min(W * .9, 351 * k) : Math.min(W * .728, 1048 * k)) / t1.offsetWidth + 'px'; t2.parentNode.style.fontSize = ''; t2.parentNode.style.fontSize = parseFloat(getComputedStyle(t2).fontSize) * t1.offsetWidth * .64 / t2.offsetWidth + 'px';
   spots = (tall ? TALL : WIDE).map(p => ({ ...p, X: p.x * W, Y: p.y * H, S: p.s * k }));
   spots.forEach((p, i) => {
     const o = objs[i]; o.g.scale.setScalar(p.S); o.g.position.set(p.X - W / 2, H / 2 - p.Y, 0);
     o.u.c.value.set(p.X * dpr, (H - p.Y) * dpr); o.u.px.value = tall ? 1.3 : Math.max(1.5, 2.1 * k);
-const el = labs.children[i], w = el.offsetWidth, c = p.lab || 0;
-    if (c.length) el.style.cssText = `left:${p.X + c[0] * p.S}px;top:${p.Y + c[1] * p.S}px`;
-    else { const e = edge(o, p.r), cx = c || (e.x0 + e.x1) / 2, half = w / 2 / p.S; let low = -9; for (let j = 0; j < e.pts.length; j += 2) if (Math.abs(e.pts[j] - cx) < half) low = Math.max(low, e.pts[j + 1]);
-      el.style.cssText = `left:${Math.round(p.X + cx * p.S - w / 2)}px;top:${Math.round(p.Y + low * p.S + (tall ? 9 : 14))}px`; }
+    const el = labs.children[i]; el.style.cssText = `left:${Math.round(Math.min(p.X + p.lab[0] * p.S, W - el.offsetWidth - 12))}px;top:${Math.round(p.Y + p.lab[1] * p.S)}px`;
     const d = p.S * .92; hit.children[i].style.cssText = `left:${p.X - d / 2}px;top:${p.Y - d / 2}px;width:${d}px;height:${d}px`;
   });
-  frame(0, true); wake();
+  backdrop(tall); frame(0, true); wake();
 }
-/* 기본 각도에서 본 물건의 윤곽(크기 1 기준). 이름표 간격을 여기서 잰다 */
-function edge(o, r) {
-  if (o.edge) return o.edge;
-  const old = [o.g.position.clone(), o.g.scale.x], pts = [], a = new T.Vector3(), b = new T.Vector3(); let x0 = 9, x1 = -9;
-  o.g.position.set(0, 0, 0); o.g.scale.setScalar(1); o.g.rotation.set(...r); o.g.updateMatrixWorld(true);
-  o.g.traverse(m => { if (!m.isMesh || m.material === o.hull || m.material.map) return; const p = m.geometry.index ? m.geometry.toNonIndexed().attributes.position : m.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(p, i % 3 === 2 ? i - 2 : i + 1).applyMatrix4(m.matrixWorld); const n = Math.min(24, Math.ceil(a.distanceTo(b) / .03)); for (let k = 0; k < n; k++) { const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n; pts.push(x, -y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); } } });
-  o.g.position.copy(old[0]); o.g.scale.setScalar(old[1]); return o.edge = { pts, x0, x1 };
+function backdrop(tall) {
+  const { cols, rows, pad, notes } = GRID[tall ? 'tall' : 'wide'], cw = (W - pad * 2) / cols, rh = (H - pad * 2) / rows, bg = $('#bg'), in8 = tall ? 6 : 10;
+  bg.innerHTML = '<svg></svg>' + notes.map(n => `<pre style="top:${Math.round(pad + n.r * rh + in8)}px;${n.end ? `right:${Math.round(W - pad - (n.c + 1) * cw + in8)}px` : `left:${Math.round(pad + (n.c + (n.dx || 0)) * cw + in8)}px`}">${n.t}</pre>`).join('');
+  /* 글자와 겹치는 점은 뺀다 */
+  const busy = [...document.querySelectorAll('#title span,.lab,#bg pre')].map(e => e.getBoundingClientRect()), g = 7, sy = scrollY; let d = '';
+  for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) { const x = pad + c * cw, y = pad + r * rh; if (!busy.some(b => x > b.left - g && x < b.right + g && y > b.top + sy - g && y < b.bottom + sy + g)) d += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${tall ? 1.8 : 2.6}"/>`; }
+  bg.firstChild.innerHTML = d;
 }
 let last = 0;
 function frame(now, once) {
   const dt = once ? 0 : T.MathUtils.clamp((now - last) / 1000, 0, .05); if (!once) last = now; let busy = false;
   objs.forEach((o, i) => {
     const p = spots[i], f = calm.matches ? 1 : 1 - Math.exp(-dt * 7), tk = i === on ? 1 : 0;
-    const tx = i === on ? T.MathUtils.clamp((mouse[1] - p.Y) / p.S, -.6, .6) * .9 : 0, ty = i === on ? T.MathUtils.clamp((mouse[0] - p.X) / p.S, -.6, .6) * 1.3 : 0;
+    const tx = i === on ? T.MathUtils.clamp((mouse[1] - p.Y) / p.S, -.6, .6) * .9 : 0, ty = i === on ? T.MathUtils.clamp((mouse[0] - p.X) / p.S, -.6, .6) * 1.3 * (p.turn || 1) : 0;
     o.k += (tk - o.k) * f; o.rx += (tx - o.rx) * f; o.ry += (ty - o.ry) * f;
     if (Math.abs(tk - o.k) + Math.abs(tx - o.rx) + Math.abs(ty - o.ry) > .002) busy = true; else { o.k = tk; o.rx = tx; o.ry = ty; }
     if (!calm.matches || dt === 0) busy = true;
-    o.u.w.value = (o.k * 2 - 1) * p.S * .95 * dpr * (o.k === 0 || o.k === 1 ? 9 : 1);
     /* 가만히 있을 때의 흔들림: 물건마다 박자가 다르고, 커서를 올리면 잦아든다 */
     const t = calm.matches ? 0 : performance.now() / 1000, q = calm.matches ? 0 : 1 - o.k * .7, h = i * 1.9;
     o.g.rotation.set(p.r[0] + o.rx + Math.sin(t * .9 + h) * .07 * q, p.r[1] + o.ry + Math.sin(t * .7 + h * 1.7) * .13 * q, p.r[2] + Math.sin(t * .8 + h * .6) * .025 * q);
@@ -263,11 +295,12 @@ function frame(now, once) {
 }
 const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 function pick(i, e) { on = i; if (i >= 0 && !e) mouse = [spots[i].X + spots[i].S * .3, spots[i].Y];
-  [...labs.children].forEach((g, n) => g.classList.toggle('on', n === i)); [...list.children].forEach((l, n) => l.firstChild.classList.toggle('on', n === i)); wake(); }
+  [...labs.children].forEach((g, n) => g.classList.toggle('on', n === i)); wake(); }
 [...hit.children].forEach((a, i) => { a.onpointerenter = e => { if (e.pointerType === 'mouse') { mouse = [e.pageX, e.pageY]; pick(i, e); } }; a.onpointermove = e => { if (on === i) { mouse = [e.pageX, e.pageY]; wake(); } }; a.onpointerleave = () => pick(-1); });
-[...[...list.children].map(l => l.firstChild), ...labs.children].forEach((a, n) => { const i = n % 5; a.onpointerenter = e => e.pointerType === 'mouse' && pick(i); a.onpointerleave = () => pick(-1); a.onfocus = () => a.matches(':focus-visible') && pick(i); a.onblur = () => pick(-1); });
-await Promise.race([Promise.all([document.fonts.load('italic 900 40px "Pretendard Variable"'), document.fonts.load('900 40px "Pretendard Variable"'), document.fonts.load('italic 20px "Instrument Serif"'), document.fonts.load('600 19px "Pretendard Variable"', 'HOME')]), new Promise(r => setTimeout(r, 2500))]);
+[...labs.children].forEach((a, i) => { a.onpointerenter = e => e.pointerType === 'mouse' && pick(i); a.onpointerleave = () => pick(-1); a.onfocus = () => a.matches(':focus-visible') && pick(i); a.onblur = () => pick(-1); });
+await Promise.race([Promise.all([document.fonts.load('italic 20px "Instrument Serif"'), document.fonts.load('600 13px "IBM Plex Mono"'), document.fonts.load('600 19px "Pretendard Variable"', 'HOME')]), new Promise(r => setTimeout(r, 2500))]);
 build(); layout(); addEventListener('resize', layout);
+if (Q.get('h') !== null) setTimeout(() => pick(+Q.get('h')), 300);
 </script>
 </body>
 </html>
